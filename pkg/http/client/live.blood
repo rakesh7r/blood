@@ -885,8 +885,11 @@ priv fn client_fetch_execute_all(
 /// Each `provide { ClientFetch(config) }` creates isolated state with a unique non-zero issuer ID
 /// and the fixed transport policy from `config` (use `ClientFetchConfig.default()` for fail-closed
 /// `allow_http: false`, `allow_private_ips: false`), released when the `provide` scope exits.
-/// Each `open` runs on a fresh connection (no pooling or keep-alive reuse) and buffers the entire
-/// response body (up to `req.max_response_bytes`) before returning `OpenedResponse`, so
+/// Each attempt uses a fresh connection. If the peer disconnects before any response bytes
+/// arrive, the transport may retry `GET` or `HEAD` once, even without `execute_with_retry`.
+/// A partial response or an interim `1xx` prevents this retry.
+/// Each `open` buffers the full response body (up to `req.max_response_bytes`) before
+/// returning `OpenedResponse`, so
 /// `read_body` slices from memory; use [[http.Client.Live]], [[Client.Reactor]], or [[HttpStream]]
 /// for incremental streaming (such as SSE). Likewise, `open_upload` / `write_body` buffer up to
 /// [[CLIENT_DEFAULT_BATCH_MAX_TOTAL_BYTES]] (256 MiB) per upload in memory (enforcing exact

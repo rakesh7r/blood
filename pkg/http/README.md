@@ -68,7 +68,11 @@ pub fn main() fails { http.ClientError, std.sys.IoError } {
 }
 ```
 
-Timeouts and size limits belong to the request. `ClientFetch` is one-shot: it opens a fresh connection per request (no pooling or keep-alive reuse) and buffers the full response body (no streaming). Use it only for single requests without a task pool; if you need custom `allow_http` or `allow_private_ips` with connection reuse or streaming, use `http.Client.Reactor` above:
+Timeouts and size limits belong to the request. `ClientFetch` uses a fresh connection for each attempt and buffers the full response body. It does not pool connections, stream responses or follow redirects.
+
+When counting requests, remember that a single `Client.execute` call can reach the server twice. If the peer drops the connection before any response bytes arrive, `ClientFetch` can retry a `GET` or `HEAD` once on a new connection, even without `execute_with_retry`. Other methods, partial responses and interim responses such as `100 Continue` rule out this transport retry.
+
+Use `ClientFetch` for single requests without a task pool. If you need custom `allow_http` or `allow_private_ips` with connection reuse or streaming, use `http.Client.Reactor` above:
 
 ```blood
 namespace app
