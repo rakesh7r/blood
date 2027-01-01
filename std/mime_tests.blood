@@ -459,6 +459,16 @@ test "sniff handles BOMs, scriptable gating, whitespace, and tag terminators" {
     // SVG requires tag-terminating byte.
     assert std.mime.sniff_with(b" <svg>", sc) == "image/svg+xml"
     assert std.mime.sniff_with(b"<SVG width='1'>", sc) == "image/svg+xml"
+    assert std.mime.sniff_with(b"<svg/>", sc) == "image/svg+xml"
+    assert std.mime.sniff_with(b"<SVG\nwidth='1'/>", sc) == "image/svg+xml"
+    assert std.mime.sniff_with(b"<svg\tviewBox='0 0 1 1'>", sc) == "image/svg+xml"
+    assert std.mime.sniff_with(b"<svg\r>", sc) == "image/svg+xml"
+    assert std.mime.sniff_with(b"<svg/x>", sc) == "text/plain"
+    assert std.mime.sniff_with(b"<svg/", sc) == "text/plain"
+    assert std.mime.sniff(b"<svg/>") == "text/plain"
+    assert std.mime.sniff_with(b"<html/>", sc) == "text/plain"
+    let split_svg = std.text.concat(std.text.repeat(" ", 507u64), "<svg/>")
+    assert std.mime.sniff_with(split_svg, sc) == "text/plain"
     assert std.mime.sniff_with(b"<svgx>", sc) == "text/plain"
     // PostScript has no leading whitespace skip.
     assert std.mime.sniff_with(b"%!PS-Adobe-3.0", sc) == "application/postscript"

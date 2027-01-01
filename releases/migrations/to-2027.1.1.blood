@@ -4,6 +4,9 @@
 // `.Note` entries because fields are not top-level items.
 //
 // Other wire/behavioral changes without a single-symbol rewrite (for UPGRADE.md):
+// - With `scriptable: true`, `std.mime.sniff_with` now returns `image/svg+xml`
+//   for `<svg/>` and SVG tags with a tab or line break after the tag name.
+//   The default `std.mime.sniff` still treats these as plain text.
 // - `f(cb) ?? d` and `try f(cb)` now catch failures raised by a direct closure
 //   argument when `f` is `@inline`, matching non-`@inline` calls (eager
 //   arguments and receivers still propagate outward; bare `f(cb)` and `f(cb)?`
